@@ -383,77 +383,240 @@ final List<_Painter> _vale = [
   },
 ];
 
-// ---------- Crownhold: domes and towers of the walled capital at dusk ----------
+// ---------- Storybook pieces: castles, round trees, curled clouds and stars ----------
+
+// A slim four-pointed star, like those stitched into an old tapestry
+void _star4(Canvas c, Offset at, double size, Paint paint) {
+  final n = size * 0.22;
+  c.drawPath(
+      Path()
+        ..moveTo(at.dx, at.dy - size)
+        ..lineTo(at.dx + n, at.dy - n)
+        ..lineTo(at.dx + size, at.dy)
+        ..lineTo(at.dx + n, at.dy + n)
+        ..lineTo(at.dx, at.dy + size)
+        ..lineTo(at.dx - n, at.dy + n)
+        ..lineTo(at.dx - size, at.dy)
+        ..lineTo(at.dx - n, at.dy - n)
+        ..close(),
+      paint);
+}
+
+// Scatters [n] four-pointed stars over the top [depth] of the sky
+void _starField(Canvas c, math.Random r, int n, double depth, String color) {
+  for (var i = 0; i < n; i++) {
+    final at = Offset(r.nextDouble() * W, 6 + r.nextDouble() * depth);
+    final size = 1.2 + r.nextDouble() * r.nextDouble() * 3.5;
+    final a = 0.45 + r.nextDouble() * 0.5;
+    _wrap((dx) => _star4(c, at + Offset(dx, 0), size, _fill(color, a)));
+  }
+}
+
+// A flat cloud like a painted ribbon, with a spiral curled into its biggest puff
+void _curlCloud(Canvas c, Offset at, double w, String body, String curl) {
+  final h = w * 0.16;
+  final big = at + Offset(w * 0.3, -h * 0.5);
+  c.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(at.dx, at.dy - h / 2, w, h), Radius.circular(h / 2)), _fill(body));
+  c.drawCircle(big, h * 0.95, _fill(body));
+  c.drawCircle(at + Offset(w * 0.56, -h * 0.3), h * 0.7, _fill(body));
+  final spiral = Path();
+  for (var k = 0; k <= 48; k++) {
+    final p = big + _dir(math.pi + k / 48 * math.pi * 3.4) * h * 0.78 * (1 - k / 56);
+    k == 0 ? spiral.moveTo(p.dx, p.dy) : spiral.lineTo(p.dx, p.dy);
+  }
+  c.drawPath(
+      spiral,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = math.max(0.7, h * 0.09)
+        ..strokeCap = StrokeCap.round
+        ..color = hex(curl));
+}
+
+enum _Roof { cone, onion, battlements }
+
+// A round tower standing on [base], [w] wide and [h] tall up to its roof: lit on the
+// left, in shade on the right, with a column of lit slits if [window] is given.
+// Returns the tip of its roof, where a banner can fly.
+Offset _tower(Canvas c, double x, double base, double w, double h, _Roof roof, String wall, String shade, String top, {String? window}) {
+  final y = base - h;
+  c.drawRect(Rect.fromLTRB(x - w / 2, y, x + w / 2, base), _fill(wall));
+  c.drawRect(Rect.fromLTRB(x + w * 0.12, y, x + w / 2, base), _fill(shade));
+  if (window != null) {
+    for (var wy = y + 5; wy < base - 10; wy += 13) {
+      c.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(x - 1.1, wy, 2.2, 4.2), const Radius.circular(1.1)), _fill(window));
+    }
+  }
+  switch (roof) {
+    case _Roof.cone:
+      final tip = Offset(x, y - w * 1.6);
+      c.drawPath(
+          Path()
+            ..moveTo(x - w * 0.64, y + 1)
+            ..lineTo(tip.dx, tip.dy)
+            ..lineTo(x + w * 0.64, y + 1)
+            ..close(),
+          _fill(top));
+      return tip;
+    case _Roof.onion:
+      final tip = Offset(x, y - w * 1.5);
+      c.drawPath(
+          Path()
+            ..moveTo(x - w * 0.42, y + 1)
+            ..cubicTo(x - w * 0.95, y - w * 0.5, x - w * 0.12, y - w * 0.85, tip.dx, tip.dy)
+            ..cubicTo(x + w * 0.12, y - w * 0.85, x + w * 0.95, y - w * 0.5, x + w * 0.42, y + 1)
+            ..close(),
+          _fill(top));
+      return tip;
+    case _Roof.battlements:
+      final m = w * 0.22;
+      for (var k = 0; k < 3; k++) {
+        c.drawRect(Rect.fromLTWH(x - w / 2 + k * (w - m) / 2, y - 3, m, 3), _fill(wall));
+      }
+      return Offset(x, y - 3);
+  }
+}
+
+// A round tree on a thin trunk, its crown lit on the upper left like a cut-paper disc
+void _roundTree(Canvas c, Offset base, double h, double radius, String trunk, String crown, String light) {
+  final o = base - Offset(0, h);
+  c.drawRect(Rect.fromLTWH(base.dx - radius * 0.08, o.dy, radius * 0.16, h), _fill(trunk));
+  c.drawCircle(o, radius, _fill(crown));
+  c.save();
+  c.clipPath(Path()..addOval(Rect.fromCircle(center: o, radius: radius)));
+  c.drawCircle(o - Offset(radius * 0.5, radius * 0.5), radius * 0.95, _fill(light));
+  c.restore();
+}
+
+// A cypress like a tall dark flame
+void _cypress(Canvas c, Offset base, double h, double w, String color) {
+  c.drawPath(
+      Path()
+        ..moveTo(base.dx, base.dy - h)
+        ..quadraticBezierTo(base.dx + w, base.dy - h * 0.4, base.dx + w * 0.3, base.dy)
+        ..lineTo(base.dx - w * 0.3, base.dy)
+        ..quadraticBezierTo(base.dx - w, base.dy - h * 0.4, base.dx, base.dy - h)
+        ..close(),
+      _fill(color));
+}
+
+// ---------- Crownhold: a storybook citadel on its hill at dusk, over a town of lit windows ----------
+
+// The citadel's towers: offset from its middle, width, height, roof
+const _citadelX = 150.0;
+const _citadelBase = 188.0;
+const _citadel = [
+  (-56.0, 11.0, 34.0, _Roof.cone),
+  (-38.0, 14.0, 52.0, _Roof.onion),
+  (-18.0, 10.0, 70.0, _Roof.cone),
+  (0.0, 20.0, 58.0, _Roof.onion),
+  (20.0, 10.0, 82.0, _Roof.cone),
+  (38.0, 14.0, 46.0, _Roof.battlements),
+  (56.0, 11.0, 30.0, _Roof.cone),
+];
+
+// The town's hill, whole waves across the tile so it wraps
+double _townHill(double x) => 238 - 7 * math.sin(x / W * math.pi * 4 + 0.5) - 4 * math.sin(x / W * math.pi * 10 + 1.3);
 
 final List<_Painter> _city = [
   (c, r) {
-    _sky(c, ['#14204e', '#3e5ca6', '#d8a878', '#f2d8a8'], [0, 0.45, 0.82, 1]);
+    _sky(c, ['#141c4a', '#2c4690', '#7484bc', '#e4ae88', '#f6d6a2'], [0, 0.32, 0.58, 0.84, 1]);
+    _starField(c, r, 34, 120, '#fff2cc');
+    _glow(c, const Offset(150, 230), 190, '#ffd8a0', 0.45);
     paintSunDisc(c, const Offset(360, 80), 1);
   },
-  (c, r) => _clouds(c, r, 5, '#f8e0c0', '#7a7aa8', 0.75),
   (c, r) {
-    // The skyline: domes on drums and slim towers
-    void dome(double x, double base, double w, String color) {
-      _wrap((dx) {
-        c.drawRect(Rect.fromLTWH(x + dx - w, base - w * 0.8, w * 2, w * 0.8 + 60), _fill(color));
-        final d = Path()
-          ..moveTo(x + dx - w * 1.05, base - w * 0.8)
-          ..cubicTo(x + dx - w * 1.2, base - w * 2.0, x + dx - w * 0.1, base - w * 2.0, x + dx, base - w * 2.6)
-          ..cubicTo(x + dx + w * 0.1, base - w * 2.0, x + dx + w * 1.2, base - w * 2.0, x + dx + w * 1.05, base - w * 0.8)
-          ..close();
-        c.drawPath(d, _fill(color));
-      });
+    for (var i = 0; i < 5; i++) {
+      final at = Offset(i * W / 5 + r.nextDouble() * 50, 30 + r.nextDouble() * 90);
+      final w = 60 + r.nextDouble() * 50;
+      final light = at.dy > 80;
+      _wrap((dx) => _curlCloud(c, at + Offset(dx, 0), w, light ? '#f2c8a8' : '#8a8cc4', light ? '#c88a78' : '#5a5c98'));
     }
-
-    void tower(double x, double base, double h, String color) {
-      _wrap((dx) {
-        c.drawRect(Rect.fromLTWH(x + dx - 3, base - h, 6, h + 60), _fill(color));
-        c.drawRect(Rect.fromLTWH(x + dx - 5, base - h * 0.75, 10, 3), _fill(color));
+  },
+  (c, r) {
+    // Pale far hills, and the citadel on the highest of them
+    c.drawPath(_ridge(r, 222, 26, 7), _vgrad(190, 250, ['#7a7cb4', '#9890c0']));
+    _wrap((dx) {
+      final x = _citadelX + dx;
+      c.drawPath(
+          Path()
+            ..moveTo(x - 130, 240)
+            ..cubicTo(x - 80, 200, x - 60, 184, x, 182)
+            ..cubicTo(x + 60, 184, x + 80, 200, x + 130, 240)
+            ..close(),
+          _fill('#6e6aa6'));
+      // The curtain wall between the towers
+      c.drawRect(Rect.fromLTRB(x - 58, _citadelBase - 16, x + 58, _citadelBase + 4), _fill('#9c98cc'));
+      for (var mx = x - 58; mx < x + 56; mx += 6) {
+        c.drawRect(Rect.fromLTWH(mx, _citadelBase - 19, 3.5, 3), _fill('#9c98cc'));
+      }
+      c.drawPath(
+          Path()
+            ..moveTo(x - 6, _citadelBase + 4)
+            ..lineTo(x - 6, _citadelBase - 6)
+            ..quadraticBezierTo(x, _citadelBase - 13, x + 6, _citadelBase - 6)
+            ..lineTo(x + 6, _citadelBase + 4)
+            ..close(),
+          _fill('#3a2e5a'));
+      for (final (ox, w, h, roof) in _citadel) {
+        _tower(c, x + ox, _citadelBase, w, h, roof, '#b4b0dc', '#9490c4', roof == _Roof.onion ? '#d8a868' : '#5a4e96', window: '#ffe2a0');
+      }
+    });
+    _mist(c, 226, 26, '#f2c8b0', 0.55);
+  },
+  (c, r) {
+    // The town on its hill: gabled houses with lit windows among round trees and cypresses
+    c.drawPath(_dune(_townHill), _vgrad(220, 270, ['#46507e', '#2a3058']));
+    var x = 4.0;
+    while (x < W - 14) {
+      final w = 12 + r.nextDouble() * 10;
+      final h = 10 + r.nextDouble() * 10;
+      final kind = r.nextDouble();
+      final cx = x + w / 2;
+      final base = _townHill(cx) + 4;
+      if (kind < 0.18) {
+        _cypress(c, Offset(cx, base), 26 + r.nextDouble() * 12, 5, '#1e2a48');
+      } else if (kind < 0.32) {
+        _roundTree(c, Offset(cx, base), 14 + r.nextDouble() * 6, 7 + r.nextDouble() * 3, '#1e2238', '#2e4a5a', '#466a6e');
+      } else {
+        final wall = r.nextBool() ? '#8a84b0' : '#a08aa4';
+        c.drawRect(Rect.fromLTWH(x, base - h, w, h + 6), _fill(wall));
+        c.drawRect(Rect.fromLTWH(x + w * 0.55, base - h, w * 0.45, h + 6), _fill('#000000', 0.12));
         c.drawPath(
             Path()
-              ..moveTo(x + dx - 4, base - h)
-              ..lineTo(x + dx, base - h - 10)
-              ..lineTo(x + dx + 4, base - h)
+              ..moveTo(x - 2, base - h + 0.5)
+              ..lineTo(cx, base - h - w * 0.6)
+              ..lineTo(x + w + 2, base - h + 0.5)
               ..close(),
-            _fill(color));
-      });
+            _fill(r.nextBool() ? '#5a3a5e' : '#7a4048'));
+        for (var k = 0; k < (w > 17 ? 2 : 1); k++) {
+          final wx = w > 17 ? x + w * (0.3 + k * 0.4) : cx;
+          final lit = r.nextDouble() < 0.75;
+          c.drawRect(Rect.fromLTWH(wx - 1.5, base - h + 4, 3, 4), _fill(lit ? '#ffcc70' : '#2a2640'));
+          if (lit) _glow(c, Offset(wx, base - h + 6), 6, '#ffc060', 0.3);
+        }
+      }
+      x += w + 1 + r.nextDouble() * 6;
     }
-
-    for (var i = 0; i < 6; i++) {
-      final x = i * 80.0 + r.nextDouble() * 30;
-      dome(x, 200, 12 + r.nextDouble() * 10, '#6a76a8');
-      tower(x + 30, 205, 60 + r.nextDouble() * 30, '#6a76a8');
-    }
-    _mist(c, 215, 30, '#e8c8a8', 0.6);
   },
   (c, r) {
-    // The city wall, crenellated, with lit arches
-    final top = 210.0;
-    c.drawRect(Rect.fromLTWH(0, top, W, H - top), _vgrad(top, H, ['#8a6a5a', '#5a4038']));
-    for (var x = 0.0; x < W; x += 12) {
-      c.drawRect(Rect.fromLTWH(x, top - 6, 7, 6), _fill('#8a6a5a'));
-    }
-    for (var i = 0; i < 6; i++) {
-      final x = i * 80.0 + 40;
-      final arch = Path()
-        ..moveTo(x - 7, 250)
-        ..lineTo(x - 7, 232)
-        ..quadraticBezierTo(x - 7, 222, x, 219)
-        ..quadraticBezierTo(x + 7, 222, x + 7, 232)
-        ..lineTo(x + 7, 250)
-        ..close();
-      c.drawPath(arch, _fill('#2a1a28'));
-      _glow(c, Offset(x, 240), 14, '#ffc070', 0.35);
-    }
-    c.drawRect(Rect.fromLTWH(0, top, W, 2), _fill('#c8a078', 0.6));
-  },
-  (c, r) {
-    for (var i = 0; i < 8; i++) {
-      final x = i * 60.0 + r.nextDouble() * 30;
+    // A dark hedge in front, with cypresses and lanterns on posts
+    c.drawPath(_dune((x) => 258 - 4 * math.sin(x / W * math.pi * 6 + 0.2) - 2 * math.sin(x / W * math.pi * 14)), _fill('#10142a'));
+    for (var i = 0; i < 5; i++) {
+      final x = i * 96.0 + r.nextDouble() * 40;
       final h = 50 + r.nextDouble() * 30;
       _wrap((dx) {
-        c.drawOval(Rect.fromCenter(center: Offset(x + dx, 270 - h / 2), width: 14, height: h), _fill('#12301f'));
-        c.drawOval(Rect.fromCenter(center: Offset(x + dx - 2, 270 - h / 2), width: 6, height: h - 8), _fill('#1f4a32'));
+        _cypress(c, Offset(x + dx, 272), h, 9, '#0c1024');
+        _cypress(c, Offset(x + dx + 12, 272), h * 0.7, 7, '#10162e');
+      });
+    }
+    for (var i = 0; i < 3; i++) {
+      final x = i * 160.0 + 60 + r.nextDouble() * 40;
+      _wrap((dx) {
+        c.drawRect(Rect.fromLTWH(x + dx - 0.8, 238, 1.6, 34), _fill('#0c1024'));
+        c.drawRect(Rect.fromLTWH(x + dx - 3, 232, 6, 7), _fill('#0c1024'));
+        c.drawRect(Rect.fromLTWH(x + dx - 2, 233.5, 4, 4), _fill('#ffd080'));
+        _glow(c, Offset(x + dx, 235.5), 16, '#ffc060', 0.4);
       });
     }
   },
