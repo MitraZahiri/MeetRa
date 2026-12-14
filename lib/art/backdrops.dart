@@ -1343,8 +1343,27 @@ void _cityBirds(Canvas c, double t) {
   }
 }
 
+// Snow drifting down, each flake swaying on its own; [n] flakes of [size] falling at [speed]
+void _snowfall(Canvas c, double t, int n, double size, double speed, int seed) {
+  final r = math.Random(seed);
+  final paint = _fill('#ffffff', 0.85);
+  for (var i = 0; i < n; i++) {
+    final x0 = r.nextDouble() * W;
+    final y0 = r.nextDouble() * (H + 20);
+    final v = speed * (0.7 + r.nextDouble() * 0.6);
+    final ph = r.nextDouble() * math.pi * 2;
+    final y = (y0 + t * v) % (H + 20) - 10;
+    final x = (x0 + math.sin(t * 0.9 + ph) * 6 + t * v * 0.25) % W;
+    c.drawCircle(Offset(x, y), size * (0.7 + r.nextDouble() * 0.5), paint);
+  }
+}
+
+void _mountainSnowFar(Canvas c, double t) => _snowfall(c, t, 70, 0.8, 14, 71);
+void _mountainSnowNear(Canvas c, double t) => _snowfall(c, t, 40, 1.5, 26, 72);
+
 final Map<RealmTheme, Map<int, BackdropLive>> _live = {
   RealmTheme.vale: {3: _valeButterflies, 4: _valeLeaves},
   RealmTheme.city: {1: _cityBirds, 2: _cityBanners},
   RealmTheme.desert: {3: _desertCaravan},
+  RealmTheme.mountain: {2: _mountainSnowFar, 4: _mountainSnowNear},
 };
