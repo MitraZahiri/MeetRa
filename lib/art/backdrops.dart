@@ -1495,10 +1495,73 @@ void _steppeGrass(Canvas c, double t) {
   }
 }
 
+// Little sailing boats crossing the bay, rocking on the swell
+void _coastBoats(Canvas c, double t) {
+  const boats = [(0.0, 214.0, 1.0, 3.0), (170.0, 224.0, 1.3, -2.2), (320.0, 208.0, 0.8, 2.0)];
+  for (final (k, (x0, y, size, speed)) in boats.indexed) {
+    final x = (x0 + t * speed) % W;
+    final rock = math.sin(t * 1.4 + k * 2) * 0.08;
+    c.save();
+    c.translate(x, y + math.sin(t * 1.1 + k) * 0.8);
+    c.rotate(rock);
+    c.scale(speed < 0 ? -size : size, size);
+    c.drawPath(
+        Path()
+          ..moveTo(-8, -2)
+          ..lineTo(8, -2)
+          ..quadraticBezierTo(6, 2.5, 0, 2.5)
+          ..quadraticBezierTo(-6, 2.5, -8, -2)
+          ..close(),
+        _fill('#5a3420'));
+    c.drawLine(const Offset(0, -2), const Offset(0, -17), _fill('#3a2416')..strokeWidth = 0.8);
+    final sail = Path()
+      ..moveTo(0.8, -16.5)
+      ..quadraticBezierTo(7, -9, 7.5, -3.5)
+      ..lineTo(0.8, -3.5)
+      ..close();
+    c.drawPath(sail, _fill('#fbf6ea'));
+    c.save();
+    c.clipPath(sail);
+    c.drawRect(const Rect.fromLTWH(0, -11, 9, 2.4), _fill('#c8443a'));
+    c.restore();
+    c.drawPath(
+        Path()
+          ..moveTo(-0.8, -14)
+          ..lineTo(-0.8, -3.5)
+          ..lineTo(-5.5, -3.5)
+          ..close(),
+        _fill('#efe6d2'));
+    c.restore();
+  }
+}
+
+// Gulls gliding over the sea, now and then beating their wings
+void _coastGulls(Canvas c, double t) {
+  final ink = Paint()
+    ..color = hex('#ffffff')
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 1.1
+    ..strokeCap = StrokeCap.round;
+  for (var k = 0; k < 4; k++) {
+    final x = (k * 130 + t * (10 + k * 3)) % W;
+    final y = 120 + k * 18 + math.sin(t * 0.5 + k * 1.7) * 14;
+    // Glide most of the time, flap in short bursts
+    final flapping = math.sin(t * 0.7 + k * 2.3) > 0.55;
+    final lift = flapping ? math.sin(t * 9 + k) * 2.6 : 1.2;
+    c.drawPath(
+        Path()
+          ..moveTo(x - 5, y - lift)
+          ..quadraticBezierTo(x - 2.5, y - 2.4, x, y)
+          ..quadraticBezierTo(x + 2.5, y - 2.4, x + 5, y - lift),
+        ink);
+  }
+}
+
 final Map<RealmTheme, Map<int, BackdropLive>> _live = {
   RealmTheme.vale: {3: _valeButterflies, 4: _valeLeaves},
   RealmTheme.city: {1: _cityBirds, 2: _cityBanners},
   RealmTheme.desert: {3: _desertCaravan},
   RealmTheme.mountain: {2: _mountainSnowFar, 4: _mountainSnowNear},
   RealmTheme.steppe: {3: _steppeSmoke, 4: _steppeGrass},
+  RealmTheme.coast: {1: _coastGulls, 2: _coastBoats},
 };
