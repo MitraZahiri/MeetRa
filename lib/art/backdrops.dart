@@ -723,27 +723,75 @@ final List<_Painter> _desert = [
   },
 ];
 
-// ---------- Sky Spine & Frostwood: jagged peaks in mist, and a demon carved in the rock ----------
+// ---------- Sky Spine & Frostwood: snowy firs under jagged peaks, and a demon carved in the rock ----------
+
+// A fir of stacked tiers, each tier capped with snow along its upper slopes
+void _fir(Canvas c, Offset base, double h, double w, String color, String snow, {int tiers = 4}) {
+  c.drawRect(Rect.fromLTWH(base.dx - w * 0.06, base.dy - h * 0.2, w * 0.12, h * 0.2), _fill(color));
+  for (var k = 0; k < tiers; k++) {
+    final top = base.dy - h + k * h * 0.2;
+    final bottom = top + h * 0.36;
+    final half = w / 2 * (0.45 + 0.55 * (k + 1) / tiers);
+    c.drawPath(
+        Path()
+          ..moveTo(base.dx, top)
+          ..lineTo(base.dx + half, bottom)
+          ..lineTo(base.dx - half, bottom)
+          ..close(),
+        _fill(color));
+    // The snow lies thickest near the top of each tier and ends in a scalloped hem
+    final sb = top + (bottom - top) * 0.45;
+    final sh = half * 0.55;
+    final cap = Path()
+      ..moveTo(base.dx, top)
+      ..lineTo(base.dx + sh, sb);
+    for (var s = 3; s >= 0; s--) {
+      final x = base.dx - sh + s * sh / 2;
+      cap.quadraticBezierTo(x + sh / 4, sb + 2.2, x, sb);
+    }
+    c.drawPath(cap..close(), _fill(snow));
+  }
+}
 
 final List<_Painter> _mountain = [
   (c, r) {
-    _sky(c, ['#7a9a98', '#b8ccc4', '#e4ece0', '#f0f2e8'], [0, 0.4, 0.8, 1]);
+    _sky(c, ['#24406a', '#4a74a0', '#a8c8d8', '#e8f0ec'], [0, 0.38, 0.75, 1]);
+    _starField(c, r, 18, 70, '#ffffff');
     paintSunDisc(c, const Offset(360, 80), 1);
   },
-  (c, r) => _clouds(c, r, 6, '#ffffff', '#b8c8c8', 0.65),
   (c, r) {
-    final p = _ridge(r, 190, 110, 14, sharp: true);
-    c.drawPath(p, _vgrad(80, 240, ['#a8b8b8', '#c8d4d0']));
-    // Snow on the peaks
-    c.save();
-    c.clipPath(p);
-    c.drawRect(const Rect.fromLTWH(0, 0, W, 125), _fill('#ffffff', 0.75));
-    c.restore();
-    _mist(c, 200, 40, '#eef4f0', 0.85);
+    for (var i = 0; i < 4; i++) {
+      final at = Offset(i * W / 4 + r.nextDouble() * 50, 40 + r.nextDouble() * 80);
+      final w = 70 + r.nextDouble() * 50;
+      _wrap((dx) => _curlCloud(c, at + Offset(dx, 0), w, '#eef4f6', '#a8c0d0'));
+    }
   },
   (c, r) {
-    final p = _ridge(r, 225, 90, 9, sharp: true);
-    _shape(c, p, const Rect.fromLTWH(0, 130, 0, 140), ['#6a7a80', '#3e4a50'], rim: '#dce8ec', rimA: 0.7);
+    // Two rows of sharp peaks, the far one paler, each capped with flat bands of snow
+    for (final (base, amp, n, rock, snowLine) in [(185.0, 105.0, 11, '#8aa4c0', 135.0), (210.0, 80.0, 9, '#6a86a8', 168.0)]) {
+      final p = _ridge(r, base, amp, n, sharp: true);
+      c.drawPath(p, _fill(rock));
+      c.save();
+      c.clipPath(p);
+      c.drawPath(_ridge(math.Random(n), snowLine, 14, n * 3, sharp: true, bottom: 0), _fill('#f4f8fa'));
+      // The shaded right-hand faces, as long diagonal stripes
+      for (var x = -40.0; x < W; x += 22) {
+        c.drawPath(
+            Path()
+              ..moveTo(x, 60)
+              ..lineTo(x + 8, 60)
+              ..lineTo(x + 58, H)
+              ..lineTo(x + 50, H)
+              ..close(),
+            _fill('#1a3050', 0.12));
+      }
+      c.restore();
+    }
+    _mist(c, 214, 30, '#eef4f4', 0.8);
+  },
+  (c, r) {
+    final p = _ridge(r, 232, 60, 8, sharp: true);
+    _shape(c, p, const Rect.fromLTWH(0, 160, 0, 110), ['#4e6a84', '#2e4458'], rim: '#e4f0f4', rimA: 0.8);
     // The demon's face, hewn into the mountain long ago, its eyes still glowing
     const fx = 330.0, fy = 200.0;
     final face = Path()
@@ -757,7 +805,20 @@ final List<_Painter> _mountain = [
       ..lineTo(fx + 46, fy - 10)
       ..lineTo(fx + 42, 270)
       ..close();
-    _shape(c, face, const Rect.fromLTWH(0, fy - 58, 0, 128), ['#4e5a5e', '#2a3236'], rim: '#a8b8bc', rimA: 0.5);
+    _shape(c, face, const Rect.fromLTWH(0, fy - 58, 0, 128), ['#4a5a6a', '#26323e'], rim: '#b8c8d4', rimA: 0.5);
+    // Snow settled on the brow
+    c.drawPath(
+        Path()
+          ..moveTo(fx - 30, fy - 46)
+          ..lineTo(fx - 18, fy - 40)
+          ..lineTo(fx, fy - 58)
+          ..lineTo(fx + 18, fy - 40)
+          ..lineTo(fx + 30, fy - 46)
+          ..lineTo(fx + 34, fy - 38)
+          ..lineTo(fx, fy - 48)
+          ..lineTo(fx - 34, fy - 38)
+          ..close(),
+        _fill('#f4f8fa'));
     for (final s in [-1.0, 1.0]) {
       final eye = Path()
         ..moveTo(fx + s * 8, fy - 22)
@@ -786,24 +847,27 @@ final List<_Painter> _mountain = [
             ..close(),
           _fill('#5a6468'));
     }
-    _mist(c, 250, 22, '#e0eae8', 0.6);
+    // A wood of snowy firs on the slopes, kept clear of the face
+    for (var i = 0; i < 26; i++) {
+      final x = r.nextDouble() * W;
+      if ((x - fx).abs() < 52) continue;
+      final y = 232 + r.nextDouble() * 34;
+      final h = 22 + (y - 232) * 0.9 + r.nextDouble() * 8;
+      _wrap((dx) => _fir(c, Offset(x + dx, y), h, h * 0.55, '#24405a', '#e8f2f6'));
+    }
+    _mist(c, 258, 18, '#e0eef0', 0.5);
   },
   (c, r) {
-    // Sharp dark shards in front, with wisps of mist
-    for (var i = 0; i < 6; i++) {
-      final x = i * 80.0 + r.nextDouble() * 40;
-      final h = 30 + r.nextDouble() * 40;
+    // Tall dark firs at the edge of the wood and a bank of snow in front
+    for (var i = 0; i < 4; i++) {
+      final x = i * 120.0 + r.nextDouble() * 60;
+      final h = 90 + r.nextDouble() * 40;
       _wrap((dx) {
-        final p = Path()
-          ..moveTo(x + dx - 16, 270)
-          ..lineTo(x + dx - 4, 270 - h)
-          ..lineTo(x + dx + 4, 270 - h * 0.8)
-          ..lineTo(x + dx + 18, 270)
-          ..close();
-        _shape(c, p, Rect.fromLTWH(0, 270 - h, 0, h), ['#4a5458', '#22282c'], rim: '#c8d8dc', rimA: 0.5);
+        _fir(c, Offset(x + dx, 266), h, h * 0.5, '#0e2032', '#dce8f0', tiers: 5);
+        _fir(c, Offset(x + dx + 22, 268), h * 0.6, h * 0.32, '#14283c', '#dce8f0');
       });
     }
-    _mist(c, 262, 14, '#ffffff', 0.4);
+    c.drawPath(_dune((x) => 262 - 3 * math.sin(x / W * math.pi * 8 + 0.4) - 2 * math.sin(x / W * math.pi * 18)), _vgrad(255, 270, ['#f4f8fa', '#c8d8e4']));
   },
 ];
 
