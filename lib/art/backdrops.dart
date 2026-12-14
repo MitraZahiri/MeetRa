@@ -963,71 +963,138 @@ final List<_Painter> _steppe = [
   },
 ];
 
-// ---------- The Marble West: a turquoise sea, white cliffs and olive trees ----------
+// ---------- The Marble West: a sea of curling waves, white cliffs and olive trees ----------
+
+const _seaTop = 200.0;
 
 final List<_Painter> _coast = [
   (c, r) {
-    _sky(c, ['#2a7ac0', '#7ac0e0', '#d8f0f0', '#f0f8f0'], [0, 0.45, 0.8, 1]);
+    _sky(c, ['#2a6ab0', '#6aaad8', '#c8e6ee', '#f2f6ec'], [0, 0.42, 0.8, 1]);
     paintSunDisc(c, const Offset(360, 80), 1);
   },
-  (c, r) => _clouds(c, r, 5, '#ffffff', '#c0d8e8', 0.85),
   (c, r) {
-    // The sea, with glints, and a far white town on a headland
-    c.drawRect(const Rect.fromLTWH(0, 200, W, 70), _vgrad(200, 270, ['#7ad0d0', '#2bb3a8', '#1a7a8a']));
-    for (var i = 0; i < 40; i++) {
-      c.drawRect(Rect.fromLTWH(r.nextDouble() * W, 203 + r.nextDouble() * 40, 4 + r.nextDouble() * 6, 0.8), _fill('#ffffff', 0.6));
+    for (var i = 0; i < 5; i++) {
+      final at = Offset(i * W / 5 + r.nextDouble() * 50, 30 + r.nextDouble() * 100);
+      final w = 60 + r.nextDouble() * 60;
+      _wrap((dx) => _curlCloud(c, at + Offset(dx, 0), w, '#ffffff', '#a8cce0'));
     }
-    final x = 120 + r.nextDouble() * 200;
-    _wrap((dx) {
-      c.drawPath(
-          Path()
-            ..moveTo(x + dx - 70, 201)
-            ..quadraticBezierTo(x + dx - 30, 170, x + dx + 10, 172)
-            ..quadraticBezierTo(x + dx + 50, 175, x + dx + 80, 201)
-            ..close(),
-          _fill('#d8d4c8'));
-      for (var k = 0; k < 7; k++) {
-        c.drawRect(Rect.fromLTWH(x + dx - 30 + k * 9, 168 - (k % 3) * 4, 7, 8), _fill('#f8f8f0'));
-      }
-    });
-    _mist(c, 200, 8, '#ffffff', 0.5);
   },
   (c, r) {
-    // White cliffs with little houses on top
+    // The sea, rows of curling waves like an old map, and a far white town on a headland
+    c.drawRect(const Rect.fromLTWH(0, _seaTop, W, H - _seaTop), _vgrad(_seaTop, H, ['#7ad0d0', '#2ba8a8', '#14708a']));
+    final curl = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+    for (var row = 0; row < 7; row++) {
+      final y = _seaTop + 6 + row * row * 1.3 + row * 5;
+      final size = 2.5 + row * 1.1;
+      curl
+        ..strokeWidth = 0.6 + row * 0.15
+        ..color = hex('#ffffff').withValues(alpha: 0.35 + row * 0.04);
+      final step = size * 4;
+      final shift = (row * 7.0) % step;
+      for (var x = shift - step; x < W; x += step) {
+        c.drawArc(Rect.fromCircle(center: Offset(x, y), radius: size), math.pi, math.pi * 0.9, false, curl);
+        c.drawArc(Rect.fromCircle(center: Offset(x + size * 0.6, y - size * 0.1), radius: size * 0.45), math.pi * 0.2, math.pi * 1.4, false, curl);
+      }
+    }
+    final x = 140 + r.nextDouble() * 160;
+    _wrap((dx) {
+      final hx = x + dx;
+      c.drawPath(
+          Path()
+            ..moveTo(hx - 80, _seaTop + 1)
+            ..quadraticBezierTo(hx - 40, 172, hx + 4, 172)
+            ..quadraticBezierTo(hx + 50, 174, hx + 84, _seaTop + 1)
+            ..close(),
+          _fill('#d8d0c0'));
+      for (var k = 0; k < 8; k++) {
+        final bx = hx - 34 + k * 9;
+        final by = 168 - (k % 3) * 4.0;
+        c.drawRect(Rect.fromLTWH(bx, by, 8, 8), _fill('#fafaf4'));
+        c.drawRect(Rect.fromLTWH(bx + 5, by, 3, 8), _fill('#c8d4dc'));
+        if (k == 3) {
+          c.drawPath(
+              Path()
+                ..moveTo(bx, by)
+                ..quadraticBezierTo(bx + 4, by - 9, bx + 8, by)
+                ..close(),
+              _fill('#2a6ab0'));
+        }
+      }
+      // A slim lighthouse at the tip of the headland
+      _tower(c, hx + 62, 190, 5, 22, _Roof.cone, '#fafaf4', '#d0d8dc', '#c8443a');
+      c.drawRect(Rect.fromLTWH(hx + 59.5, 177, 5, 2.4), _fill('#c8443a'));
+    });
+    _mist(c, _seaTop, 6, '#ffffff', 0.6);
+  },
+  (c, r) {
+    // White cliffs banded with shade, little blue-domed houses on top
     for (var i = 0; i < 2; i++) {
       final x = i * 240.0 + r.nextDouble() * 60;
       _wrap((dx) {
-        final p = Path()
-          ..moveTo(x + dx - 70, 270)
-          ..lineTo(x + dx - 60, 210)
-          ..quadraticBezierTo(x + dx - 20, 196, x + dx + 30, 200)
-          ..lineTo(x + dx + 55, 225)
-          ..lineTo(x + dx + 70, 270)
+        final cx = x + dx;
+        final cliff = Path()
+          ..moveTo(cx - 70, 272)
+          ..lineTo(cx - 62, 214)
+          ..quadraticBezierTo(cx - 20, 198, cx + 30, 202)
+          ..lineTo(cx + 56, 226)
+          ..lineTo(cx + 70, 272)
           ..close();
-        _shape(c, p, const Rect.fromLTWH(0, 196, 0, 74), ['#f4f0e4', '#b8b0a0'], rim: '#ffffff', rimA: 0.9);
+        c.drawPath(cliff, _vgrad(198, 272, ['#f8f4ea', '#d8ccb8']));
+        c.save();
+        c.clipPath(cliff);
+        for (var k = 0; k < 6; k++) {
+          c.drawPath(
+              Path()
+                ..moveTo(cx - 70 + k * 26, 272)
+                ..lineTo(cx - 50 + k * 26, 205)
+                ..lineTo(cx - 42 + k * 26, 205)
+                ..lineTo(cx - 58 + k * 26, 272)
+                ..close(),
+              _fill('#8a7a68', 0.12));
+        }
+        c.restore();
         for (var k = 0; k < 4; k++) {
-          final hx = x + dx - 40 + k * 16;
-          c.drawRect(Rect.fromLTWH(hx, 190 - (k % 2) * 3, 12, 10), _fill('#fcfcf8'));
-          c.drawRect(Rect.fromLTWH(hx + 4, 195 - (k % 2) * 3, 3, 5), _fill('#2a5aa8'));
+          final hx = cx - 42 + k * 17;
+          final hy = 192.0 - (k % 2) * 3;
+          c.drawRect(Rect.fromLTWH(hx, hy, 13, 11), _fill('#fefcf6'));
+          c.drawRect(Rect.fromLTWH(hx + 9, hy, 4, 11), _fill('#d8dce0'));
+          c.drawRRect(RRect.fromRectAndCorners(Rect.fromLTWH(hx + 4, hy + 4, 3.5, 7), topLeft: const Radius.circular(1.7), topRight: const Radius.circular(1.7)),
+              _fill('#2a5aa8'));
+          if (k.isOdd) {
+            c.drawPath(
+                Path()
+                  ..moveTo(hx + 1, hy)
+                  ..quadraticBezierTo(hx + 6.5, hy - 10, hx + 12, hy)
+                  ..close(),
+                _fill('#2a5aa8'));
+          }
         }
       });
     }
   },
   (c, r) {
-    // Silver-green olive trees
+    // Silver-green olive trees on a bank of dry grass, their crowns speckled with leaves
+    c.drawPath(_dune((x) => 264 - 3 * math.sin(x / W * math.pi * 6 + 0.8)), _vgrad(258, 270, ['#a89a5a', '#7a6a3a']));
     for (var i = 0; i < 4; i++) {
       final x = i * 120.0 + r.nextDouble() * 50;
       final seed = r.nextInt(1 << 20);
       _wrap((dx) {
+        final rr = math.Random(seed);
         c.drawPath(
             Path()
               ..moveTo(x + dx - 4, 270)
-              ..quadraticBezierTo(x + dx + 6, 250, x + dx - 2, 232)
-              ..lineTo(x + dx + 3, 232)
+              ..quadraticBezierTo(x + dx + 6, 250, x + dx - 2, 230)
+              ..lineTo(x + dx + 3, 230)
               ..quadraticBezierTo(x + dx + 12, 250, x + dx + 5, 270)
               ..close(),
             _fill('#4a3a2a'));
-        _crown(c, seed, Offset(x + dx, 226), 20, '#3a4a30', '#6a7a4a', '#a8b880');
+        _crown(c, seed, Offset(x + dx, 222), 22, '#3a4a30', '#6a7a4a', '#a8b880');
+        for (var k = 0; k < 26; k++) {
+          final at = Offset(x + dx + (rr.nextDouble() - 0.5) * 36, 222 + (rr.nextDouble() - 0.6) * 22);
+          c.drawOval(Rect.fromCenter(center: at, width: 3.4, height: 1.4), _fill(rr.nextBool() ? '#d8e0b8' : '#2e3a26', 0.8));
+        }
       });
     }
   },
