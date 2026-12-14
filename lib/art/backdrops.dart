@@ -879,6 +879,12 @@ double _steppeHill(double x) => 236 - 8 * math.sin(x / W * math.pi * 2 + 0.6) - 
 // Where the felt tents stand, and how wide each is
 const _tents = [(70.0, 17.0), (104.0, 12.0), (250.0, 19.0), (392.0, 15.0)];
 
+// The top of a tent's smoke hole
+Offset _tentTop(int k) {
+  final (x, w) = _tents[k];
+  return Offset(x, _steppeHill(x) - w * 1.45);
+}
+
 final List<_Painter> _steppe = [
   (c, r) {
     _sky(c, ['#24183e', '#5e3266', '#c45a5e', '#f0a060', '#f8cc80'], [0, 0.3, 0.6, 0.85, 1]);
@@ -1387,9 +1393,45 @@ void _snowfall(Canvas c, double t, int n, double size, double speed, int seed) {
 void _mountainSnowFar(Canvas c, double t) => _snowfall(c, t, 70, 0.8, 14, 71);
 void _mountainSnowNear(Canvas c, double t) => _snowfall(c, t, 40, 1.5, 26, 72);
 
+// Smoke rising from each tent's roof in soft puffs that curl away on the wind
+void _steppeSmoke(Canvas c, double t) {
+  for (var k = 0; k < _tents.length; k++) {
+    final top = _tentTop(k);
+    for (var i = 0; i < 6; i++) {
+      final age = (t * 0.35 + i / 6 + k * 0.37) % 1.0;
+      final at = top + Offset(age * 16 + math.sin(age * 5 + t + k) * 2.5, -age * 34);
+      c.drawCircle(at, 1.5 + age * 4, _fill('#e8d0c8', 0.45 * (1 - age)));
+    }
+  }
+}
+
+// Tall grass along the bottom edge, bending in waves of wind
+void _steppeGrass(Canvas c, double t) {
+  final r = math.Random(55);
+  final paint = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeCap = StrokeCap.round;
+  for (var i = 0; i < 90; i++) {
+    final x = r.nextDouble() * W;
+    final h = 14 + r.nextDouble() * 26;
+    final lean = (r.nextDouble() - 0.3) * 8;
+    final gust = math.sin(t * 1.6 - x / W * math.pi * 6) * 0.5 + 0.5;
+    final tip = Offset(x + lean + gust * h * 0.3, 270 - h + gust * 2);
+    paint
+      ..strokeWidth = 1 + r.nextDouble() * 1.5
+      ..color = hex(r.nextBool() ? '#5a3a1c' : '#8a6a30');
+    c.drawPath(
+        Path()
+          ..moveTo(x, 271)
+          ..quadraticBezierTo(x, 270 - h * 0.6, tip.dx, tip.dy),
+        paint);
+  }
+}
+
 final Map<RealmTheme, Map<int, BackdropLive>> _live = {
   RealmTheme.vale: {3: _valeButterflies, 4: _valeLeaves},
   RealmTheme.city: {1: _cityBirds, 2: _cityBanners},
   RealmTheme.desert: {3: _desertCaravan},
   RealmTheme.mountain: {2: _mountainSnowFar, 4: _mountainSnowNear},
+  RealmTheme.steppe: {3: _steppeSmoke, 4: _steppeGrass},
 };
