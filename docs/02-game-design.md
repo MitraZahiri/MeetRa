@@ -205,7 +205,8 @@ Enemy families with element variants (Swordigo's method):
 - Flat, ornamental 2D with bold silhouettes
 - Gold-leaf details, lapis skies, turquoise hills, vermilion accents
 - Layered parallax: ribbon clouds, stylized mountains, cypress rows
-- UI framed with thin gold borders
+- Storybook look for the backdrops: flat cut-paper layers, curled ribbon clouds, four-pointed stars, castles with cone and onion roofs
+- UI framed with thin gold borders; story pages framed by an illuminated border of emblem tiles
 - Palette: `#1B2A6B` lapis · `#2BB3A8` turquoise · `#D4A845` gold · `#B83A2E` vermilion · `#F2E6C9` parchment
 
 ## 8. Audio

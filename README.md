@@ -58,6 +58,17 @@ A young guardian named **Ra** walks the old **Road of Seven Trials** to win back
 
 ## Status: playable prototype (v1.11.0)
 
+### New in v1.12.0: storybook realms
+
+Every realm now looks like a page from an old illustrated storybook, with flat cut-paper shapes, curled ribbon clouds and four-pointed stars, and each one has something alive in it:
+
+- **Crownhold** is a pale citadel of onion domes and cone spires on its hill at dusk, over a town of lit windows, cypresses and lanterns. Pennants stream from the spires and birds fly home across the sky.
+- **Sky Spine & Frostwood** is a wood of snowy firs under banded peaks, with the demon's face still carved in the rock. Snow drifts down, near and far.
+- **The Duskland** is banded hills under a red evening, with felt tents woven with red zigzag bands and tall poplars. Smoke curls from the tents and the grass bends in waves of wind.
+- **The Marble West** is a sea of curling waves like an old map, banded white cliffs, blue-domed houses, a lighthouse and olive trees. Little sailing boats cross the bay and gulls glide over it.
+- **The Lightless Land** is a misty moonlit wood of great dark trunks before the pale, broken keep of the dead. Pale wisps drift between the trees and a ghostly white hare hops past.
+- **Story pages** sit in an illuminated border of lapis tiles with gold emblems (moon, star, flame, leaf, sword, cup) and a rosette in each corner.
+
 ### New in v1.11.0: livelier backdrops
 
 - **Hearthvale** is now a flat painted jungle: fan palms like paper parasols, trees in pink blossom, sword plants and leafy bushes round a sunny clearing. Big leaves sway at the front and butterflies flit across.
@@ -84,7 +95,7 @@ The stories of the saga happen in its towns, so that is where Ra is armed. The i
 
 - **7 realms** on a world map, each with its own map of **20 places** (140 in all): towns, hearths, trails, caves, shrines, ruins, an arena, a realm boss and a secret place.
 - Clearing a place opens its neighbours; beating a realm's boss opens the next realm. The 7th realm, **the Lightless Land**, stays hidden until all six **Dawn Sigils** (one per secret place) are found.
-- Every realm has its own **painted backdrop** in five parallax layers, plus its own ground, grass and weather: a forest glade, a domed city, a canyon of rock pillars, misty peaks with a demon carved in the rock, the steppe at dusk, white sea cliffs and a moonlit waste of dead trees.
+- Every realm has its own **painted backdrop** in five parallax layers, plus its own ground, grass and weather: a jungle clearing, a citadel on its hill at dusk, dunes under a burning sunset, snowy firs below a demon carved in the rock, banded hills with felt tents, a sea of curling waves under white cliffs, and a misty moonlit wood before the keep of the dead.
 - Going down into the rooms below the surface, the sky fades into an **underground cavern** of hanging stone and glowing crystals.
 - Levels are **mazes of rooms**: doors, loops, and ways down and back up sealed with **cracked slabs** that only a **bomb** opens, from above or from below, where a bomb sticks to the slab (a bomb flower always grows beside them). Underground, cracked-rock walls hide shortcuts and **treasure vaults**. The way out is sealed until Ra finds the **Sun Key**, hidden in the room farthest from the start.
 - **Bombs**: the bag holds five; refilled at hearths and inns, picked from bomb flowers, found in vases and sold by merchants. A blast breaks cracked rock, vases and cages and hits foes hard (and Ra, if too close).
@@ -140,7 +151,7 @@ The stories of the saga happen in its towns, so that is where Ra is armed. The i
 
 ### Look and sound
 
-- Soft painted backdrops with a print grain behind crisp pixel art, some with moving things of their own (swaying leaves, butterflies, a camel caravan), sun rays and the **Eye of Ra** watching from the sun
+- Soft painted backdrops with a print grain behind crisp pixel art, each with moving things of its own (swaying leaves, butterflies, a camel caravan, pennants and birds, falling snow, tent smoke and windblown grass, sailing boats and gulls, wisps and a ghostly hare), sun rays and the **Eye of Ra** watching from the sun
 - A living world: grass that sways and parts around feet, weather for each realm (pollen and fireflies, dust, sand, snow, leaves, sea spray, embers), glowing hearths, darkness and light in caves and the Lightless Land
 - Juice: Ra's flowing scarf, breathing, landing squash and dust; hit sparks, shockwave rings, popping damage numbers, screen flashes
 - Procedural music in Persian modes: a santur and daf theme for exploring (Shur) and a tense boss theme (Chahargah)
