@@ -19,13 +19,13 @@ void main() {
     }
   });
 
-  test('the moving things of Hearthvale and the Serpent Sands draw on real layers', () {
-    for (final theme in [RealmTheme.vale, RealmTheme.desert]) {
+  test('every realm has moving things, and they draw on real layers', () {
+    for (final theme in RealmTheme.values) {
       final b = paintBackdrop(theme);
       expect(b.live, isNotEmpty, reason: '$theme');
       for (final MapEntry(key: i, value: live) in b.live.entries) {
         expect(i, inInclusiveRange(1, backdropParallax.length - 1));
-        for (final t in [0.0, 0.7, 123.4]) {
+        for (final t in [0.0, 0.7, 6.9, 123.4, 3600.25]) {
           final rec = ui.PictureRecorder();
           live(ui.Canvas(rec), t);
           rec.endRecording().dispose();
