@@ -1618,6 +1618,49 @@ void _coastGulls(Canvas c, double t) {
   }
 }
 
+// Pale lights of the dead drifting between the trees, waxing and waning
+void _darkWisps(Canvas c, double t) {
+  for (var k = 0; k < 7; k++) {
+    final x = (k * 71 + t * (3 + k % 3) + math.sin(t * 0.4 + k * 1.9) * 18) % W;
+    final y = 200 + math.sin(t * 0.55 + k * 2.4) * 26 + math.sin(t * 2.1 + k) * 2;
+    final a = 0.35 + 0.3 * math.sin(t * 1.3 + k * 1.1);
+    _glow(c, Offset(x, y), 9, '#b8fff0', a);
+    c.drawCircle(Offset(x, y), 1.3, _fill('#f0fffa', a + 0.3));
+  }
+}
+
+// A ghostly white hare that hops a few bounds along the bottom edge, sits a while, then hops on
+void _darkHare(Canvas c, double t) {
+  const cycle = 7.0; // seconds: four bounds, then a rest
+  final n = (t / cycle).floor();
+  final u = t - n * cycle;
+  final hops = math.min(u / 0.55, 4.0);
+  final x = (60 + (n * 4 + hops) * 15) % W;
+  final air = hops < 4 ? math.sin((hops % 1) * math.pi) : 0.0;
+  final at = Offset(x, 262 - air * 9);
+  final stretch = 1 + air * 0.25;
+  final glow = 0.55 + 0.15 * math.sin(t * 2);
+  _glow(c, at - const Offset(0, 5), 18, '#d8fff4', 0.25);
+  final body = _fill('#eefcf8', glow);
+  c.save();
+  c.translate(at.dx, at.dy);
+  c.scale(stretch * 1.4, 1.4 / stretch);
+  c.drawOval(Rect.fromCenter(center: const Offset(0, -5), width: 13, height: 9), body);
+  c.drawCircle(const Offset(6.5, -9.5), 3.6, body);
+  // Long ears, laid back in the air and pricked up at rest
+  final ears = air > 0 ? 0.9 : 0.25 + 0.1 * math.sin(t * 3);
+  for (final s in [0.0, 1.2]) {
+    c.save();
+    c.translate(6 + s, -12);
+    c.rotate(-math.pi / 2 + ears + s * 0.15);
+    c.drawOval(const Rect.fromLTWH(0, -1.3, 9, 2.6), body);
+    c.restore();
+  }
+  c.drawCircle(const Offset(-6.5, -5.5), 2, body);
+  c.drawCircle(const Offset(7.6, -10), 0.6, _fill('#0a2a2e'));
+  c.restore();
+}
+
 final Map<RealmTheme, Map<int, BackdropLive>> _live = {
   RealmTheme.vale: {3: _valeButterflies, 4: _valeLeaves},
   RealmTheme.city: {1: _cityBirds, 2: _cityBanners},
@@ -1625,4 +1668,5 @@ final Map<RealmTheme, Map<int, BackdropLive>> _live = {
   RealmTheme.mountain: {2: _mountainSnowFar, 4: _mountainSnowNear},
   RealmTheme.steppe: {3: _steppeSmoke, 4: _steppeGrass},
   RealmTheme.coast: {1: _coastGulls, 2: _coastBoats},
+  RealmTheme.dark: {3: _darkWisps, 4: _darkHare},
 };
