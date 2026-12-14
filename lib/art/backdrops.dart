@@ -871,63 +871,89 @@ final List<_Painter> _mountain = [
   },
 ];
 
-// ---------- The Duskland: endless grass under a red evening, and the Khan's tents ----------
+// ---------- The Duskland: banded hills of grass under a red evening, and the Khan's tents ----------
+
+// The hill the tents stand on, whole waves across the tile so it wraps
+double _steppeHill(double x) => 236 - 8 * math.sin(x / W * math.pi * 2 + 0.6) - 3 * math.sin(x / W * math.pi * 8 + 2.1);
+
+// Where the felt tents stand, and how wide each is
+const _tents = [(70.0, 17.0), (104.0, 12.0), (250.0, 19.0), (392.0, 15.0)];
 
 final List<_Painter> _steppe = [
   (c, r) {
-    _sky(c, ['#2a1e4a', '#7a3e6a', '#e07a5a', '#f8c070'], [0, 0.4, 0.75, 1]);
-    _glow(c, const Offset(150, 220), 160, '#ffd080', 0.5);
+    _sky(c, ['#24183e', '#5e3266', '#c45a5e', '#f0a060', '#f8cc80'], [0, 0.3, 0.6, 0.85, 1]);
+    _starField(c, r, 22, 80, '#ffe8c8');
+    _glow(c, const Offset(150, 225), 170, '#ffd080', 0.5);
     paintSunDisc(c, const Offset(360, 80), 1);
   },
-  (c, r) => _clouds(c, r, 6, '#f8a080', '#5a2e5a', 0.7, yMax: 120),
   (c, r) {
-    c.drawPath(_ridge(r, 215, 20, 6), _vgrad(190, 240, ['#7a4a6a', '#a06070']));
-    _mist(c, 220, 20, '#f8b080', 0.6);
-  },
-  (c, r) {
-    c.drawPath(_ridge(r, 235, 25, 5), _vgrad(205, 270, ['#9a6a3a', '#6a4428']));
-    // Round felt tents with smoke holes and banners
-    for (var i = 0; i < 3; i++) {
-      final x = i * 160.0 + 40 + r.nextDouble() * 60;
-      const y = 232.0;
-      _wrap((dx) {
-        final tent = Path()
-          ..moveTo(x + dx - 16, y)
-          ..lineTo(x + dx - 16, y - 10)
-          ..quadraticBezierTo(x + dx, y - 26, x + dx + 16, y - 10)
-          ..lineTo(x + dx + 16, y)
-          ..close();
-        _shape(c, tent, const Rect.fromLTWH(0, y - 26, 0, 26), ['#e8d0a8', '#a88860'], rim: '#fff0d0');
-        c.drawRect(Rect.fromLTWH(x + dx - 3, y - 9, 6, 9), _fill('#3a2018'));
-        c.drawLine(Offset(x + dx + 22, y), Offset(x + dx + 22, y - 34), _fill('#3a2a1a')..strokeWidth = 1);
-        c.drawPath(
-            Path()
-              ..moveTo(x + dx + 22, y - 34)
-              ..lineTo(x + dx + 34, y - 30)
-              ..lineTo(x + dx + 22, y - 26)
-              ..close(),
-            _fill('#c83a3a'));
-      });
+    for (var i = 0; i < 5; i++) {
+      final at = Offset(i * W / 5 + r.nextDouble() * 50, 40 + r.nextDouble() * 100);
+      final w = 60 + r.nextDouble() * 60;
+      final low = at.dy > 95;
+      _wrap((dx) => _curlCloud(c, at + Offset(dx, 0), w, low ? '#f4a07a' : '#7a4478', low ? '#c86450' : '#4e2a5a'));
     }
   },
   (c, r) {
-    // Tall grass waving in the foreground
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
-    for (var i = 0; i < 90; i++) {
+    // Long bands of hills fading into the evening, each a little warmer than the last
+    for (final (base, amp, n, color) in [(200.0, 16.0, 3, '#8a4a72'), (214.0, 14.0, 4, '#a85a6a'), (226.0, 10.0, 5, '#c47466')]) {
+      c.drawPath(_dune((x) => base - amp * math.sin(x / W * math.pi * 2 * n + base)), _fill(color));
+    }
+    _mist(c, 224, 18, '#f8b884', 0.5);
+  },
+  (c, r) {
+    // The grassy hill, striped like a woven field, with felt tents and tall poplars
+    final hill = _dune(_steppeHill);
+    c.drawPath(hill, _vgrad(215, 270, ['#b07a3a', '#7a4a26']));
+    c.save();
+    c.clipPath(hill);
+    for (var k = 0; k < 5; k++) {
+      c.drawPath(_dune((x) => _steppeHill(x) + 8 + k * 7 + 2 * math.sin(x / W * math.pi * 6 + k)), _fill(k.isEven ? '#000000' : '#ffe0a0', 0.07));
+    }
+    c.restore();
+    for (var i = 0; i < 7; i++) {
       final x = r.nextDouble() * W;
-      final h = 14 + r.nextDouble() * 26;
-      final lean = (r.nextDouble() - 0.3) * 10;
-      paint
-        ..strokeWidth = 1 + r.nextDouble() * 1.5
-        ..color = hex(r.nextBool() ? '#5a4a22' : '#8a7a3a');
-      _wrap((dx) => c.drawPath(
-          Path()
-            ..moveTo(x + dx, 270)
-            ..quadraticBezierTo(x + dx, 270 - h * 0.6, x + dx + lean, 270 - h),
-          paint));
+      if (_tents.any((t) => (t.$1 - x).abs() < t.$2 + 6)) continue;
+      final h = 34 + r.nextDouble() * 22;
+      final color = r.nextBool() ? '#4a3a2a' : '#5a4a26';
+      _wrap((dx) => _cypress(c, Offset(x + dx, _steppeHill(x) + 3), h, 6, color));
     }
+    for (final (x, w) in _tents) {
+      final y = _steppeHill(x) + 2;
+      final tent = Path()
+        ..moveTo(x - w, y)
+        ..lineTo(x - w, y - w * 0.7)
+        ..quadraticBezierTo(x - w * 0.5, y - w * 1.45, x, y - w * 1.45)
+        ..quadraticBezierTo(x + w * 0.5, y - w * 1.45, x + w, y - w * 0.7)
+        ..lineTo(x + w, y)
+        ..close();
+      c.drawPath(tent, _vgrad(y - w * 1.45, y, ['#f4e0bc', '#c8a478']));
+      // Shade on the right, and a red band round the wall with a zigzag woven into it
+      c.save();
+      c.clipPath(tent);
+      c.drawRect(Rect.fromLTWH(x + w * 0.2, y - w * 1.5, w * 0.8, w * 1.5), _fill('#5a2a20', 0.12));
+      final band = y - w * 0.72;
+      c.drawRect(Rect.fromLTWH(x - w, band, w * 2, 4), _fill('#b8342e'));
+      final zig = Path()..moveTo(x - w, band + 3);
+      for (var zx = x - w; zx <= x + w; zx += 3) {
+        zig.lineTo(zx + 1.5, band + 1);
+        zig.lineTo(zx + 3, band + 3);
+      }
+      c.drawPath(
+          zig,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 0.7
+            ..color = hex('#f8d070'));
+      c.restore();
+      c.drawRRect(RRect.fromRectAndCorners(Rect.fromLTWH(x - w * 0.22, y - w * 0.6, w * 0.44, w * 0.6), topLeft: const Radius.circular(2), topRight: const Radius.circular(2)),
+          _fill('#3a1a14'));
+      _glow(c, Offset(x, y - w * 0.3), w * 0.7, '#ffb050', 0.35);
+    }
+  },
+  (c, r) {
+    // A dark bank of grass in front
+    c.drawPath(_dune((x) => 262 - 3 * math.sin(x / W * math.pi * 4 + 1) - 2 * math.sin(x / W * math.pi * 14)), _vgrad(255, 270, ['#4a3018', '#2a1a10']));
   },
 ];
 
