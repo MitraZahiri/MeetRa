@@ -1100,7 +1100,7 @@ final List<_Painter> _coast = [
   },
 ];
 
-// ---------- The Lightless Land: a moonlit waste of dead trees and old stones ----------
+// ---------- The Lightless Land: a misty moonlit wood before the pale keep of the dead ----------
 
 // A twisted branch that ends in a curl
 void _branch(Canvas c, math.Random r, Offset from, double angle, double len, double width, int depth, Paint paint) {
@@ -1127,35 +1127,65 @@ void _branch(Canvas c, math.Random r, Offset from, double angle, double len, dou
   }
 }
 
+// The pale castle of the dead on its far hill: tower offsets, widths, heights; broken ones lean
+const _deadKeepX = 130.0;
+const _deadKeep = [(-34.0, 12.0, 30.0, 0.0), (-16.0, 14.0, 52.0, 0.0), (4.0, 18.0, 40.0, 0.0), (24.0, 10.0, 64.0, 0.0), (40.0, 12.0, 26.0, 0.12)];
+
 final List<_Painter> _dark = [
   (c, r) {
-    _sky(c, ['#06161c', '#0f3a40', '#1f6a6a', '#3a8a80'], [0, 0.4, 0.8, 1]);
-    for (var i = 0; i < 60; i++) {
-      c.drawCircle(Offset(r.nextDouble() * W, r.nextDouble() * 120), 0.5 + r.nextDouble() * 0.6, _fill('#d8fff0', 0.3 + r.nextDouble() * 0.5));
-    }
+    _sky(c, ['#06141c', '#123038', '#2e5a5c', '#8aa49a'], [0, 0.4, 0.78, 1]);
+    _starField(c, r, 40, 130, '#d8fff0');
     // No sun here: a pale moon hangs where the sun would be
-    _glow(c, const Offset(360, 80), 70, '#c8fff0', 0.35);
+    _glow(c, const Offset(360, 80), 80, '#c8fff0', 0.35);
     c.drawCircle(const Offset(360, 80), 20, Paint()..shader = Gradient.radial(const Offset(354, 74), 24, [hex('#ffffff'), hex('#c8f0e8')]));
   },
-  (c, r) => _clouds(c, r, 5, '#4a9a90', '#0c2a30', 0.8, yMax: 130),
   (c, r) {
-    // Old round towers of the dead and broken walls on the horizon
-    c.drawPath(_ridge(r, 220, 12, 6), _fill('#14403e'));
     for (var i = 0; i < 4; i++) {
-      final x = i * 120.0 + r.nextDouble() * 60;
-      final h = 26 + r.nextDouble() * 30;
-      _wrap((dx) {
-        c.drawRect(Rect.fromLTWH(x + dx - 14, 215 - h, 28, h + 10), _fill('#14403e'));
-        for (var k = 0; k < 4; k++) {
-          c.drawRect(Rect.fromLTWH(x + dx - 14 + k * 8, 211 - h - (k.isEven ? 0 : 2), 5, 4), _fill('#14403e'));
-        }
-        c.drawRect(Rect.fromLTWH(x + dx + 20, 205, 30, 15), _fill('#14403e'));
-      });
+      final at = Offset(i * W / 4 + r.nextDouble() * 50, 40 + r.nextDouble() * 90);
+      final w = 70 + r.nextDouble() * 50;
+      _wrap((dx) => _curlCloud(c, at + Offset(dx, 0), w, '#1e4a4e', '#4a8a84'));
     }
-    _mist(c, 222, 22, '#4aa098', 0.55);
   },
   (c, r) {
-    // Dead trees with curling branches
+    // Misty far hills and the pale keep of the dead, half its towers broken
+    c.drawPath(_dune((x) => 214 - 10 * math.sin(x / W * math.pi * 4 + 0.3)), _fill('#2e5a5a'));
+    _wrap((dx) {
+      final x = _deadKeepX + dx;
+      c.drawPath(
+          Path()
+            ..moveTo(x - 90, 230)
+            ..cubicTo(x - 50, 196, x - 30, 186, x, 186)
+            ..cubicTo(x + 30, 186, x + 50, 196, x + 90, 230)
+            ..close(),
+          _fill('#3e6a68'));
+      c.drawRect(Rect.fromLTRB(x - 36, 176, x + 40, 190), _fill('#7a9c98'));
+      for (final (ox, w, h, lean) in _deadKeep) {
+        c.save();
+        c.translate(x + ox, 190);
+        c.rotate(lean);
+        _tower(c, 0, 0, w, h, _Roof.battlements, '#8aaca6', '#6a8e8a', '#8aaca6', window: h > 45 ? '#c8fff0' : null);
+        c.restore();
+      }
+      // A breach torn through the curtain wall
+      c.drawPath(
+          Path()
+            ..moveTo(x + 12, 176)
+            ..lineTo(x + 15, 182)
+            ..lineTo(x + 19, 179)
+            ..lineTo(x + 22, 176)
+            ..close(),
+          _fill('#2e5a5a'));
+    });
+    _mist(c, 214, 30, '#8ac8c0', 0.5);
+  },
+  (c, r) {
+    // A dim wood of slender trunks, and dead trees with curling branches before it
+    for (var i = 0; i < 14; i++) {
+      final x = r.nextDouble() * W;
+      final w = 3 + r.nextDouble() * 4;
+      _wrap((dx) => c.drawRect(Rect.fromLTWH(x + dx - w / 2, 120, w, 150), _vgrad(120, 270, ['#163c40', '#0e2a2e'])));
+    }
+    _mist(c, 230, 40, '#4aa098', 0.45);
     final paint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
@@ -1177,12 +1207,51 @@ final List<_Painter> _dark = [
         }
       });
     }
-    _mist(c, 255, 20, '#3a8a80', 0.45);
+    _mist(c, 258, 16, '#3a8a80', 0.45);
   },
   (c, r) {
-    // Leaning stones, skulls and a broken fence
+    // Great dark trunks framing the view, tall leaves at their feet, and old stones with skulls
+    for (var i = 0; i < 2; i++) {
+      final x = i * 240.0 + 30 + r.nextDouble() * 60;
+      final w = 18 + r.nextDouble() * 8;
+      _wrap((dx) {
+        final tx = x + dx;
+        c.drawPath(
+            Path()
+              ..moveTo(tx - w * 1.6, 272)
+              ..quadraticBezierTo(tx - w * 0.6, 262, tx - w / 2, 230)
+              ..lineTo(tx - w / 2 + 3, -2)
+              ..lineTo(tx + w / 2 - 3, -2)
+              ..lineTo(tx + w / 2, 230)
+              ..quadraticBezierTo(tx + w * 0.6, 262, tx + w * 1.7, 272)
+              ..close(),
+            _fill('#040e12'));
+        // Bark in long grooves
+        for (var k = -1; k <= 1; k++) {
+          c.drawLine(Offset(tx + k * w * 0.22, 10), Offset(tx + k * w * 0.26, 250), _fill('#123034')..strokeWidth = 0.8);
+        }
+        c.drawPath(
+            Path()
+              ..moveTo(tx + w / 2 - 2, 60)
+              ..quadraticBezierTo(tx + w * 2.2, 50, tx + w * 3, 18)
+              ..lineTo(tx + w * 3, 22)
+              ..quadraticBezierTo(tx + w * 2.2, 58, tx + w / 2 - 2, 70)
+              ..close(),
+            _fill('#040e12'));
+      });
+    }
     for (var i = 0; i < 6; i++) {
-      final x = i * 80.0 + r.nextDouble() * 40;
+      final x = r.nextDouble() * W;
+      final seed = r.nextInt(1 << 20);
+      _wrap((dx) {
+        final rr = math.Random(seed);
+        for (var k = 0; k < 4; k++) {
+          _leaf(c, Offset(x + dx + k * 4, 274), -math.pi / 2 + (k - 1.5) * 0.35 + (rr.nextDouble() - 0.5) * 0.2, 30 + rr.nextDouble() * 18, 6, '#0a2228', vein: '#1e4a4c');
+        }
+      });
+    }
+    for (var i = 0; i < 4; i++) {
+      final x = i * 120.0 + 60 + r.nextDouble() * 40;
       final h = 14 + r.nextDouble() * 12;
       final lean = (r.nextDouble() - 0.5) * 0.3;
       _wrap((dx) {
@@ -1198,14 +1267,6 @@ final List<_Painter> _dark = [
         c.drawCircle(Offset(sx + 1.2, 265.5), 0.9, _fill('#0a1a1c'));
       });
     }
-    final fence = Paint()
-      ..color = hex('#0a2226')
-      ..strokeWidth = 1.5;
-    for (var x = 0.0; x < W; x += 9) {
-      if ((x ~/ 9) % 7 == 3) continue;
-      c.drawLine(Offset(x, 270), Offset(x + ((x ~/ 9) % 3 - 1) * 1.5, 248 + (x ~/ 9) % 4 * 2), fence);
-    }
-    c.drawLine(const Offset(0, 256), const Offset(W, 258), fence);
   },
 ];
 
