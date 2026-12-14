@@ -515,6 +515,12 @@ const _citadel = [
   (56.0, 11.0, 30.0, _Roof.cone),
 ];
 
+Offset _citadelTip(int k) {
+  final (ox, w, h, roof) = _citadel[k];
+  final y = _citadelBase - h;
+  return Offset(_citadelX + ox, roof == _Roof.cone ? y - w * 1.6 : y - w * 1.5);
+}
+
 // The town's hill, whole waves across the tile so it wraps
 double _townHill(double x) => 238 - 7 * math.sin(x / W * math.pi * 4 + 0.5) - 4 * math.sin(x / W * math.pi * 10 + 1.3);
 
@@ -1228,7 +1234,53 @@ void _desertCaravan(Canvas c, double t) {
   }
 }
 
+// Long pennants streaming from the citadel's spires
+void _cityBanners(Canvas c, double t) {
+  final pole = Paint()
+    ..color = hex('#3a2e5a')
+    ..strokeWidth = 0.8;
+  for (var k = 0; k < _citadel.length; k++) {
+    if (_citadel[k].$4 == _Roof.battlements) continue;
+    final tip = _citadelTip(k);
+    final top = tip - const Offset(0, 7);
+    c.drawLine(tip, top, pole);
+    // The cloth ripples more the further it is from the pole
+    const len = 11.0;
+    final upper = <Offset>[], lower = <Offset>[];
+    for (var i = 0; i <= 8; i++) {
+      final f = i / 8;
+      final wave = math.sin(t * 4.2 - f * 5 + k * 1.3) * 1.4 * f;
+      final half = 1.5 * (1 - f) + 0.2;
+      upper.add(top + Offset(f * len, wave - half + 1.5));
+      lower.add(top + Offset(f * len, wave + half + 1.5));
+    }
+    c.drawPath(Path()..addPolygon([...upper, ...lower.reversed], true), _fill(k.isEven ? '#c8343a' : '#f0c060'));
+  }
+}
+
+// A flock of birds rowing slowly home across the evening sky
+void _cityBirds(Canvas c, double t) {
+  final ink = Paint()
+    ..color = hex('#2a2850')
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 0.9
+    ..strokeCap = StrokeCap.round;
+  const flock = [(0.0, 0.0), (-7.0, -4.0), (-7.0, 5.0), (-14.0, -8.0), (-15.0, 9.0), (-22.0, 2.0)];
+  final lead = Offset((t * 7) % W, 70 + math.sin(t * 0.25) * 12);
+  for (final (k, (fx, fy)) in flock.indexed) {
+    final at = lead + Offset(fx, fy + math.sin(t * 1.3 + k) * 1.2);
+    final flap = math.sin(t * 7 + k * 0.8) * 2.2;
+    c.drawPath(
+        Path()
+          ..moveTo(at.dx - 3.5, at.dy - flap)
+          ..quadraticBezierTo(at.dx - 1.5, at.dy - 1, at.dx, at.dy)
+          ..quadraticBezierTo(at.dx + 1.5, at.dy - 1, at.dx + 3.5, at.dy - flap),
+        ink);
+  }
+}
+
 final Map<RealmTheme, Map<int, BackdropLive>> _live = {
   RealmTheme.vale: {3: _valeButterflies, 4: _valeLeaves},
+  RealmTheme.city: {1: _cityBirds, 2: _cityBanners},
   RealmTheme.desert: {3: _desertCaravan},
 };
