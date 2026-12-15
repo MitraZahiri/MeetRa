@@ -144,28 +144,6 @@ void _shape(Canvas c, Path p, Rect box, List<String> colors, {String? rim, doubl
   c.restore();
 }
 
-// Soft painted clouds: overlapping puffs, lit on top, shadowed below
-void _clouds(Canvas c, math.Random r, int n, String light, String shade, double a, {double yMin = 20, double yMax = 110}) {
-  for (var i = 0; i < n; i++) {
-    final x = i * W / n + r.nextDouble() * 40;
-    final y = yMin + r.nextDouble() * (yMax - yMin);
-    final s = 0.7 + r.nextDouble() * 0.7;
-    final puffs = [for (var k = 0; k < 6; k++) (k * 9.0 * s - 22 * s, -math.sin(k / 5 * math.pi) * 9 * s + r.nextDouble() * 3, (7 + r.nextDouble() * 6) * s)];
-    _wrap((dx) {
-      for (final (px, py, pr) in puffs) {
-        c.drawCircle(Offset(x + dx + px, y + py + 2), pr, _fill(shade, a));
-      }
-      for (final (px, py, pr) in puffs) {
-        c.drawCircle(
-            Offset(x + dx + px, y + py),
-            pr * 0.92,
-            Paint()
-              ..shader = Gradient.linear(Offset(0, y + py - pr), Offset(0, y + py + pr), [hex(light).withValues(alpha: a), hex(shade).withValues(alpha: a)]));
-      }
-    });
-  }
-}
-
 // A round tree crown made of puffs, darker underneath
 // [seed] fixes its shape, so the copies drawn by _wrap match across the seam
 void _crown(Canvas c, int seed, Offset at, double size, String dark, String mid, String light) {
@@ -295,7 +273,13 @@ final List<_Painter> _vale = [
     _glow(c, const Offset(360, 80), 90, '#fff8d8', 0.45);
     paintSunDisc(c, const Offset(360, 80), 1);
   },
-  (c, r) => _clouds(c, r, 4, '#f4f8e0', '#b4d0a8', 0.55, yMax: 90),
+  (c, r) {
+    for (var i = 0; i < 4; i++) {
+      final at = Offset(i * W / 4 + r.nextDouble() * 50, 30 + r.nextDouble() * 60);
+      final w = 60 + r.nextDouble() * 50;
+      _wrap((dx) => _curlCloud(c, at + Offset(dx, 0), w, '#eef4dc', '#a8c49a'));
+    }
+  },
   (c, r) {
     // Far fan palms fading into the green haze
     for (var i = 0; i < 9; i++) {
