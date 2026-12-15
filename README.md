@@ -58,6 +58,12 @@ A young guardian named **Ra** walks the old **Road of Seven Trials** to win back
 
 ## Status: playable prototype (v1.12.0)
 
+### New in v1.13.0: the storybook underground
+
+- **The underground** is now a cavern of banded stone arches over a still pool, with faceted glowing crystals and pale mushrooms on the ledges. Water drips from the stalactites and rings out across the pool, and glowing spores drift up through the dark.
+- **Hearthvale** has the same curled ribbon clouds as the other realms.
+- **The Lightless Land**'s great trunks are slimmer and veiled in mist where Ra walks, so they never hide the play.
+
 ### New in v1.12.0: storybook realms
 
 Every realm now looks like a page from an old illustrated storybook, with flat cut-paper shapes, curled ribbon clouds and four-pointed stars, and each one has something alive in it:
@@ -151,7 +157,7 @@ The stories of the saga happen in its towns, so that is where Ra is armed. The i
 
 ### Look and sound
 
-- Soft painted backdrops with a print grain behind crisp pixel art, each with moving things of its own (swaying leaves, butterflies, a camel caravan, pennants and birds, falling snow, tent smoke and windblown grass, sailing boats and gulls, wisps and a ghostly hare), sun rays and the **Eye of Ra** watching from the sun
+- Soft painted backdrops with a print grain behind crisp pixel art, each with moving things of its own (swaying leaves, butterflies, a camel caravan, pennants and birds, falling snow, tent smoke and windblown grass, sailing boats and gulls, wisps and a ghostly hare, dripping water and drifting spores underground), sun rays and the **Eye of Ra** watching from the sun
 - A living world: grass that sways and parts around feet, weather for each realm (pollen and fireflies, dust, sand, snow, leaves, sea spray, embers), glowing hearths, darkness and light in caves and the Lightless Land
 - Juice: Ra's flowing scarf, breathing, landing squash and dust; hit sparks, shockwave rings, popping damage numbers, screen flashes
 - Procedural music in Persian modes: a santur and daf theme for exploring (Shur) and a tense boss theme (Chahargah)
