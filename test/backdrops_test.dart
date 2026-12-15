@@ -19,8 +19,8 @@ void main() {
     }
   });
 
-  test('every realm has moving things, and they draw on real layers', () {
-    for (final theme in RealmTheme.values) {
+  test('every realm and the underground have moving things, and they draw on real layers', () {
+    for (final theme in [...RealmTheme.values, null]) {
       final b = paintBackdrop(theme);
       expect(b.live, isNotEmpty, reason: '$theme');
       for (final MapEntry(key: i, value: live) in b.live.entries) {
