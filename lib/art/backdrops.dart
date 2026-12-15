@@ -53,7 +53,7 @@ Backdrop paintBackdrop(RealmTheme? theme) {
         _grain(c, math.Random(seed + 5000));
         return rec.endRecording().toImageSync((backdropW * backdropScale).toInt(), (backdropH * backdropScale).toInt());
       }(),
-  ], theme == null ? const {} : _live[theme] ?? const {});
+  ], theme == null ? _undergroundLive : _live[theme] ?? const {});
 }
 
 // ---------- Helpers ----------
@@ -1698,6 +1698,47 @@ void _darkHare(Canvas c, double t) {
   c.drawCircle(const Offset(7.6, -10), 0.6, _fill('#0a2a2e'));
   c.restore();
 }
+
+// Water gathering at each stalactite's tip, falling into the pool and ringing out across it
+void _undergroundDrips(Canvas c, double t) {
+  for (final (k, (x, tip)) in _dripTips.indexed) {
+    const period = 2.6;
+    final u = (t + k * 0.83) % period;
+    const swell = 1.4, fall = 0.55; // seconds: the drop grows, then falls
+    const pool = 246.0;
+    if (u < swell) {
+      c.drawCircle(Offset(x, tip + 1 + u / swell * 1.5), 0.6 + u / swell * 0.9, _fill('#a8f0e8', 0.8));
+    } else if (u < swell + fall) {
+      final f = (u - swell) / fall;
+      c.drawOval(Rect.fromCenter(center: Offset(x, tip + 2 + (pool - tip) * f * f), width: 1.6, height: 3), _fill('#a8f0e8', 0.8));
+    } else {
+      final f = (u - swell - fall) / (period - swell - fall);
+      c.drawOval(
+          Rect.fromCenter(center: Offset(x, pool), width: 4 + f * 22, height: 1 + f * 5),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 0.8
+            ..color = hex('#a8f0e8').withValues(alpha: 0.6 * (1 - f)));
+    }
+  }
+}
+
+// Glowing spores drifting slowly up through the dark
+void _undergroundSpores(Canvas c, double t) {
+  final r = math.Random(31);
+  for (var i = 0; i < 24; i++) {
+    final x0 = r.nextDouble() * W;
+    final speed = 3 + r.nextDouble() * 5;
+    final ph = r.nextDouble() * math.pi * 2;
+    final y = H - (r.nextDouble() * H + t * speed) % H;
+    final x = x0 + math.sin(t * 0.6 + ph) * 8;
+    final a = 0.3 + 0.3 * math.sin(t * 1.7 + ph);
+    _glow(c, Offset(x, y), 4, '#8affe8', a);
+    c.drawCircle(Offset(x, y), 0.7, _fill('#e8fff8', a + 0.2));
+  }
+}
+
+const Map<int, BackdropLive> _undergroundLive = {1: _undergroundSpores, 3: _undergroundDrips};
 
 final Map<RealmTheme, Map<int, BackdropLive>> _live = {
   RealmTheme.vale: {3: _valeButterflies, 4: _valeLeaves},
