@@ -1270,11 +1270,29 @@ final List<_Painter> _dark = [
   },
 ];
 
-// ---------- Underground: a cavern of hanging stone and glowing crystals ----------
+// ---------- Underground: a cavern of banded stone, glowing crystals and a still pool ----------
+
+// A cluster of faceted crystals standing on [base], each with a lit face and a shaded one
+void _crystals(Canvas c, math.Random r, Offset base, double size) {
+  _glow(c, base - Offset(0, size * 0.5), size * 2.4, '#2bb3a8', 0.35);
+  for (var k = 0; k < 5; k++) {
+    final a = -math.pi / 2 + (k - 2) * 0.32 + (r.nextDouble() - 0.5) * 0.15;
+    final len = size * (k == 2 ? 1.5 : 0.7 + r.nextDouble() * 0.5);
+    final w = size * 0.2;
+    final tip = base + _dir(a) * len;
+    final side = _dir(a + math.pi / 2) * w;
+    final shoulder = base + _dir(a) * len * 0.75;
+    c.drawPath(Path()..addPolygon([base + side, shoulder + side, tip, shoulder, base], true), _fill('#a8fff0'));
+    c.drawPath(Path()..addPolygon([base, shoulder, tip, shoulder - side, base - side], true), _fill('#1a8a8a'));
+  }
+}
+
+// Stalactites ending at [tips]: the points water drips from
+const _dripTips = [(52.0, 70.0), (138.0, 58.0), (226.0, 76.0), (310.0, 62.0), (402.0, 72.0)];
 
 final List<_Painter> _underground = [
   (c, r) {
-    _sky(c, ['#0e0a0c', '#22181a', '#2e2222', '#1a1214'], [0, 0.4, 0.7, 1]);
+    _sky(c, ['#0e0a0e', '#1e1620', '#2a1e24', '#140e12'], [0, 0.4, 0.7, 1]);
     // A shaft of pale light from a crack far above
     c.drawPath(
         Path()
@@ -1287,56 +1305,76 @@ final List<_Painter> _underground = [
     _glow(c, const Offset(250, 140), 120, '#ffe8b0', 0.08);
   },
   (c, r) {
-    // Drifting dust specks
-    for (var i = 0; i < 70; i++) {
-      c.drawCircle(Offset(r.nextDouble() * W, r.nextDouble() * H), 0.4 + r.nextDouble() * 0.7, _fill('#ffe0b0', 0.15 + r.nextDouble() * 0.3));
+    // The far wall in bands of stone, like layers of an old cake
+    for (final (base, amp, n, color) in [(150.0, 30.0, 5, '#1c141a'), (185.0, 24.0, 7, '#22181e'), (215.0, 18.0, 9, '#2a1e24')]) {
+      c.drawPath(_dune((x) => base - amp * (0.5 + 0.5 * math.sin(x / W * math.pi * 2 * n + base))), _fill(color));
     }
+    _mist(c, 210, 30, '#6a4a4a', 0.2);
   },
   (c, r) {
-    // The far cave wall: stalactites above, stalagmites below
-    c.drawPath(_ridge(r, 60, -40, 14, sharp: true, bottom: 0), _vgrad(0, 110, ['#3a2a26', '#4a3630']));
-    c.drawPath(_ridge(r, 235, 50, 12, sharp: true), _vgrad(180, 270, ['#4a3630', '#2a1e1c']));
-    _mist(c, 200, 30, '#6a4a3a', 0.3);
-  },
-  (c, r) {
-    // Rock columns and clusters of glowing crystals
+    // A row of rock arches, banded, with a still pool below that mirrors the crystals' glow
     for (var i = 0; i < 3; i++) {
-      final x = i * 160.0 + r.nextDouble() * 60;
-      final w = 12 + r.nextDouble() * 8;
+      final x = i * 160.0 + 80;
       _wrap((dx) {
-        final col = Path()
-          ..moveTo(x + dx - w * 1.6, 0)
-          ..quadraticBezierTo(x + dx - w * 0.6, 135, x + dx - w * 1.6, 270)
-          ..lineTo(x + dx + w * 1.6, 270)
-          ..quadraticBezierTo(x + dx + w * 0.6, 135, x + dx + w * 1.6, 0)
+        final ax = x + dx;
+        final arch = Path()
+          ..moveTo(ax - 80, 0)
+          ..lineTo(ax + 80, 0)
+          ..lineTo(ax + 80, 240)
+          ..lineTo(ax + 62, 240)
+          ..cubicTo(ax + 58, 40, ax - 58, 40, ax - 62, 240)
+          ..lineTo(ax - 80, 240)
           ..close();
-        _shape(c, col, const Rect.fromLTWH(0, 0, 0, 270), ['#2e2220', '#4a3a32', '#2a1e1c'], rim: '#8a6a50', rimA: 0.35);
+        c.drawPath(arch, _fill('#3a2830'));
+        c.save();
+        c.clipPath(arch);
+        for (var k = 0; k < 8; k++) {
+          c.drawPath(_ridge(math.Random(i * 10 + k), 30.0 + k * 28, 6, 8, bottom: 30.0 + k * 28 + 10), _fill(k.isEven ? '#4a3438' : '#2e2028', 0.6));
+        }
+        c.restore();
       });
     }
-    for (var i = 0; i < 5; i++) {
-      final x = i * 96.0 + r.nextDouble() * 50;
-      final y = r.nextBool() ? 250.0 : 230.0 + r.nextDouble() * 20;
+    c.drawRect(const Rect.fromLTWH(0, 240, W, 30), _vgrad(240, 270, ['#1a3a40', '#0c1a20']));
+    for (var i = 0; i < 30; i++) {
+      c.drawRect(Rect.fromLTWH(r.nextDouble() * W, 244 + r.nextDouble() * 22, 4 + r.nextDouble() * 8, 0.6), _fill('#6ad8d0', 0.35));
+    }
+  },
+  (c, r) {
+    // Stalactites hanging from the roof, glowing crystals and pale mushrooms on the ledges
+    c.drawPath(_ridge(r, 30, -14, 10, bottom: 0), _fill('#2a1c24'));
+    for (final (x, tip) in _dripTips) {
       _wrap((dx) {
-        _glow(c, Offset(x + dx, y - 8), 34, '#2bb3a8', 0.35);
-        for (var k = 0; k < 4; k++) {
-          final a = -math.pi / 2 + (k - 1.5) * 0.4;
-          final len = 10 + (k == 1 || k == 2 ? 8 : 0) + r.nextDouble() * 4;
-          final tip = Offset(x + dx + math.cos(a) * len, y + math.sin(a) * len);
-          final side = Offset(math.cos(a + 1.57), math.sin(a + 1.57)) * 2.5;
-          final p = Path()
-            ..moveTo(x + dx + side.dx, y + side.dy)
-            ..lineTo(tip.dx, tip.dy)
-            ..lineTo(x + dx - side.dx, y - side.dy)
-            ..close();
-          c.drawPath(p, Paint()..shader = Gradient.linear(Offset(x + dx, y), tip, [hex('#1a7a7a'), hex('#a8fff0')]));
+        final p = Path()
+          ..moveTo(x + dx - 11, 20)
+          ..quadraticBezierTo(x + dx - 3, tip * 0.7, x + dx, tip)
+          ..quadraticBezierTo(x + dx + 3, tip * 0.7, x + dx + 11, 20)
+          ..close();
+        c.drawPath(p, _vgrad(20, tip, ['#2a1c24', '#6a4c50']));
+        for (var y = 30.0; y < tip - 8; y += 9) {
+          c.drawLine(Offset(x + dx - 6 * (1 - (y - 20) / (tip - 20)), y), Offset(x + dx + 6 * (1 - (y - 20) / (tip - 20)), y), _fill('#1a1018', 0.5)..strokeWidth = 1);
+        }
+      });
+    }
+    for (var i = 0; i < 4; i++) {
+      final x = i * 120.0 + 40 + r.nextDouble() * 40;
+      final y = 242.0 + r.nextDouble() * 6;
+      final seed = r.nextInt(1 << 20);
+      _wrap((dx) {
+        c.drawOval(Rect.fromCenter(center: Offset(x + dx, y + 3), width: 44, height: 12), _fill('#1e141a'));
+        _crystals(c, math.Random(seed), Offset(x + dx, y), 13);
+        for (var k = 0; k < 3; k++) {
+          final mx = x + dx + 16 + k * 5.0;
+          final mh = 4.0 + (k == 1 ? 3 : 0);
+          c.drawRect(Rect.fromLTWH(mx - 0.6, y - mh, 1.2, mh + 2), _fill('#e8d8c8'));
+          c.drawArc(Rect.fromCenter(center: Offset(mx, y - mh), width: 6, height: 5), math.pi, math.pi, true, _fill('#f0b8c8'));
         }
       });
     }
   },
   (c, r) {
     // Dark rocks hanging into the view and heaped below
-    c.drawPath(_ridge(r, 22, -26, 8, sharp: true, bottom: 0), _fill('#120c0c'));
-    c.drawPath(_ridge(r, 262, 22, 7), _fill('#120c0c'));
+    c.drawPath(_ridge(r, 22, -26, 8, sharp: true, bottom: 0), _fill('#100a0c'));
+    c.drawPath(_ridge(r, 262, 22, 7), _fill('#100a0c'));
   },
 ];
 
