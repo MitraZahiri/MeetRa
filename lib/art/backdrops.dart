@@ -1213,7 +1213,7 @@ final List<_Painter> _dark = [
     // Great dark trunks framing the view, tall leaves at their feet, and old stones with skulls
     for (var i = 0; i < 2; i++) {
       final x = i * 240.0 + 30 + r.nextDouble() * 60;
-      final w = 18 + r.nextDouble() * 8;
+      final w = 14 + r.nextDouble() * 6;
       _wrap((dx) {
         final tx = x + dx;
         c.drawPath(
@@ -1225,10 +1225,10 @@ final List<_Painter> _dark = [
               ..lineTo(tx + w / 2, 230)
               ..quadraticBezierTo(tx + w * 0.6, 262, tx + w * 1.7, 272)
               ..close(),
-            _fill('#040e12'));
+            _fill('#0e262c'));
         // Bark in long grooves
         for (var k = -1; k <= 1; k++) {
-          c.drawLine(Offset(tx + k * w * 0.22, 10), Offset(tx + k * w * 0.26, 250), _fill('#123034')..strokeWidth = 0.8);
+          c.drawLine(Offset(tx + k * w * 0.22, 10), Offset(tx + k * w * 0.26, 250), _fill('#1e4046')..strokeWidth = 0.8);
         }
         c.drawPath(
             Path()
@@ -1237,9 +1237,11 @@ final List<_Painter> _dark = [
               ..lineTo(tx + w * 3, 22)
               ..quadraticBezierTo(tx + w * 2.2, 58, tx + w / 2 - 2, 70)
               ..close(),
-            _fill('#040e12'));
+            _fill('#0e262c'));
       });
     }
+    // Mist swallows the trunks where Ra walks, so they never hide the play
+    _mist(c, 200, 60, '#3a8a80', 0.35);
     for (var i = 0; i < 6; i++) {
       final x = r.nextDouble() * W;
       final seed = r.nextInt(1 << 20);
